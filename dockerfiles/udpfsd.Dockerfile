@@ -18,6 +18,7 @@ COPY --from=neutrino /tmp/neutrino /data/neutrino
 RUN apt-get update && apt-get install -y --no-install-recommends \
     unzip \
     wget \
+    ca-certificates \
     && rm -rf /var/lib/apt/lists/*
 
 RUN echo /opt/libchdr/lib > /etc/ld.so.conf.d/libchdr.conf && ldconfig
