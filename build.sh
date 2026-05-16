@@ -21,33 +21,37 @@ function print_heading {
     echo "==> $1"
 }
 
+LIBCHDR_DOCKER_FILE="libchdr-build"
+NEUTRINO_DOCKER_FILE="neutrino-fetch"
+UDPFSD_DOCKER_FILE="udpfsd-build"
+
 
 # ── 1. Build libchdr ──────────────────────────────────────────────────────────
-CURRENT_DOCKERFILE="libchdr-build"
+CURRENT_DOCKERFILE="$LIBCHDR_DOCKER_FILE"
 print_heading "$CURRENT_DOCKERFILE:${LIBCHDR_VERSION}"
 docker build \
-    -f dockerfiles/libchdr-build.Dockerfile \
+    -f dockerfiles/$CURRENT_DOCKERFILE.Dockerfile \
     --build-arg LIBCHDR_VERSION="${LIBCHDR_VERSION}" \
     -t "$CURRENT_DOCKERFILE:${LIBCHDR_VERSION}" \
     -t "$CURRENT_DOCKERFILE:latest" \
     .
 
 # ── 2. Fetch neutrino ─────────────────────────────────────────────────────────
-CURRENT_DOCKERFILE="neutrino-fetch"
+CURRENT_DOCKERFILE="$NEUTRINO_DOCKER_FILE"
 print_heading "$CURRENT_DOCKERFILE:${NEUTRINO_TAG}"
 docker build \
-    -f dockerfiles/neutrino-fetch.Dockerfile \
+    -f dockerfiles/$CURRENT_DOCKERFILE.Dockerfile \
     --build-arg NEUTRINO_TAG="${NEUTRINO_TAG}" \
     -t "$CURRENT_DOCKERFILE:${NEUTRINO_TAG}" \
     .
 
 # ── 3. Build udpfsd binary ────────────────────────────────────────────────────
-CURRENT_DOCKERFILE="udpfsd-build"
+CURRENT_DOCKERFILE="$UDPFSD_DOCKER_FILE"
 print_heading "$CURRENT_DOCKERFILE:${UDPFSD_TAG}"
 docker build \
-    -f dockerfiles/udpfsd-build.Dockerfile \
+    -f dockerfiles/$CURRENT_DOCKERFILE.Dockerfile \
     --build-arg UDPFSD_TAG="${UDPFSD_TAG}" \
-    --build-arg LIBCHDR_IMAGE="libchdr-build:${LIBCHDR_VERSION}" \
+    --build-arg LIBCHDR_IMAGE="$LIBCHDR_DOCKER_FILE:${LIBCHDR_VERSION}" \
     -t "$CURRENT_DOCKERFILE:${UDPFSD_TAG}" \
     .
 
@@ -55,10 +59,10 @@ docker build \
 CURRENT_DOCKERFILE="udpfsd"
 print_heading "$CURRENT_DOCKERFILE (final image)"
 docker build \
-    -f Dockerfile \
-    --build-arg LIBCHDR_IMAGE="libchdr-build:${LIBCHDR_VERSION}" \
-    --build-arg NEUTRINO_IMAGE="neutrino-fetch:${NEUTRINO_TAG}" \
-    --build-arg UDPFSD_IMAGE="udpfsd-build:${UDPFSD_TAG}" \
+    -f dockerfiles/$CURRENT_DOCKERFILE.Dockerfile \
+    --build-arg LIBCHDR_IMAGE="$LIBCHDR_DOCKER_FILE:${LIBCHDR_VERSION}" \
+    --build-arg NEUTRINO_IMAGE="$NEUTRINO_DOCKER_FILE:${NEUTRINO_TAG}" \
+    --build-arg UDPFSD_IMAGE="$UDPFSD_DOCKER_FILE:${UDPFSD_TAG}" \
     -t "$CURRENT_DOCKERFILE:latest" \
     -t "$CURRENT_DOCKERFILE:${UDPFSD_TAG}" \
     -t "$CURRENT_DOCKERFILE:${UDPFSD_TAG}-neutrino-${NEUTRINO_TAG}" \
