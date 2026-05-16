@@ -4,7 +4,6 @@ services:
     image: udpfsd:latest
     environment:
       BIND: "0.0.0.0:62967" # Make this predictable for your firewall rules. This will listen on UDP ports 62968,62967
-      FSROOT: /data # We use the directory /data as the root of the filesystem served to the PS2.
       RO: "0" # Not read-only, so the PS2 can write files to the nhddl directory.
       VERBOSE: "0" # Enable verbose logging for debugging purposes.
       PS2_IP: "10.42.0.86" # IP address written into Neutrino config files at startup
