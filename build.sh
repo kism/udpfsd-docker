@@ -4,7 +4,7 @@ set -euo pipefail
 # ── Defaults ──────────────────────────────────────────────────────────────────
 NEUTRINO_TAG=latest
 LIBCHDR_VERSION=0.3.0
-UDPFSD_TAG=v1.8.0
+UDPFSD_TAG=latest
 
 # ── Parse key=value arguments ─────────────────────────────────────────────────
 for arg in "$@"; do
