@@ -11,7 +11,7 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
 # Clone and fetch modules before copying libchdr so that changing LIBCHDR_IMAGE
 # does not invalidate these layers and force a re-clone.
 WORKDIR /src
-RUN git clone --branch "${UDPFSD_TAG}" --depth 1 https://github.com/rickgaiser/udpfsd .
+RUN git clone --branch "${UDPFSD_TAG}" --depth 1 https://github.com/pcm720/udpfsd .
 
 RUN --mount=type=cache,target=/root/go/pkg/mod \
     go mod download

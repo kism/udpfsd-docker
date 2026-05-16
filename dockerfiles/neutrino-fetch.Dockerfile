@@ -12,9 +12,9 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
 RUN --mount=type=cache,target=/var/cache/downloads \
     set -eu; \
     if [ "${NEUTRINO_TAG}" = "latest" ]; then \
-        API_URL="https://api.github.com/repos/rickgaiser/neutrino/releases/latest"; \
+        API_URL="https://api.github.com/repos/pcm720/neutrino/releases/latest"; \
     else \
-        API_URL="https://api.github.com/repos/rickgaiser/neutrino/releases/tags/${NEUTRINO_TAG}"; \
+        API_URL="https://api.github.com/repos/pcm720/neutrino/releases/tags/${NEUTRINO_TAG}"; \
     fi; \
     ASSET_URL=$(wget -qO- "${API_URL}" \
         | sed -n 's/.*"browser_download_url": *"\([^"]*\.7z\)".*/\1/p' \
