@@ -1,11 +1,7 @@
 services:
   udpfsd:
     container_name: udpfsd
-    build:
-      context: .
-      dockerfile: Dockerfile
-      args:
-        VERSION: development
+    image: udpfsd:latest
     environment:
       BIND: "0.0.0.0:62967" # Make this predictable for your firewall rules. This will listen on UDP ports 62968,62967
       FSROOT: /data # We use the directory /data as the root of the filesystem served to the PS2.
