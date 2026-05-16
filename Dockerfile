@@ -86,23 +86,8 @@ RUN echo /opt/libchdr/lib > /etc/ld.so.conf.d/libchdr.conf && ldconfig
 COPY scripts/download_art.sh /usr/local/bin/download_art
 RUN chmod +x /usr/local/bin/download_art
 
-COPY <<'EOF' /entrypoint.sh
-#!/bin/sh
-set -e
-if [ -n "$PS2_IP" ]; then
-    echo "Neutrino version: $(cat /data/neutrino/version.txt)"
-    echo "Updating Neutrino config files with PS2 IP: $PS2_IP"
-    grep -rl "ip=[0-9.]" /data/neutrino/config | while read -r f; do
-        sed -i "s/ip=[0-9.]\+/ip=${PS2_IP}/g" "$f"
-        echo "  Updated: $f"
-    done
-fi
-exec /usr/local/bin/udpfsd "$@"
-EOF
+COPY scripts/entrypoint.sh /entrypoint.sh
 RUN chmod +x /entrypoint.sh
 
-# Seems like this needs to be run with host networking, but leaving this in for now...
-EXPOSE 62966/udp
-EXPOSE 62967/udp
-
+# No expose since this will be run with host networking.
 ENTRYPOINT ["/entrypoint.sh"]
