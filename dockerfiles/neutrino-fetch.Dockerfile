@@ -8,14 +8,11 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
     && rm -rf /var/lib/apt/lists/*
 
 # Fetch the .7z asset URL from the GitHub API, then download with caching.
-# For "latest" the API uses /releases/latest; for a specific tag /releases/tags/<tag>.
+# Always look up by tag: upstream has a real "latest" tag (rolling dev build),
+# whereas /releases/latest would return the last stable release instead.
 RUN --mount=type=cache,target=/var/cache/downloads \
     set -eu; \
-    if [ "${NEUTRINO_TAG}" = "latest" ]; then \
-        API_URL="https://api.github.com/repos/rickgaiser/neutrino/releases/latest"; \
-    else \
-        API_URL="https://api.github.com/repos/rickgaiser/neutrino/releases/tags/${NEUTRINO_TAG}"; \
-    fi; \
+    API_URL="https://api.github.com/repos/rickgaiser/neutrino/releases/tags/${NEUTRINO_TAG}"; \
     ASSET_URL=$(wget -qO- "${API_URL}" \
         | sed -n 's/.*"browser_download_url": *"\([^"]*\.7z\)".*/\1/p' \
         | head -1); \
