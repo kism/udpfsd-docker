@@ -1,0 +1,84 @@
+name: Build image
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+  schedule:
+    - cron: "0 4 * * *"
+
+permissions:
+  contents: read
+  packages: write
+
+env:
+  IMAGE: ghcr.io/${{ github.repository }}
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Resolve upstream versions
+        id: v
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          udpfsd=$(git ls-remote https://github.com/pcm720/udpfsd HEAD | cut -c1-12)
+          neutrino=$(gh api repos/rickgaiser/neutrino/releases/tags/latest --jq '.assets[] | select(.name | endswith(".7z")) | .name' | head -1)
+          libchdr=$(gh api repos/rtissera/libchdr/releases/latest --jq .tag_name)
+          libchdr=${libchdr#v}
+          echo "libchdr=$libchdr" >> "$GITHUB_OUTPUT"
+          echo "key=build-$udpfsd-$neutrino-$libchdr-${{ hashFiles('build.sh', 'dockerfiles/**', 'scripts/**') }}" >> "$GITHUB_OUTPUT"
+          echo "udpfsd=$udpfsd neutrino=$neutrino libchdr=$libchdr" | tee -a "$GITHUB_STEP_SUMMARY"
+
+      # ponytail: the Actions cache is only a "last built" marker. It is evicted after 7 days unused,
+      # which costs at most one extra rebuild. Compare an image label instead if that ever matters.
+      - name: Check if already built
+        id: built
+        uses: actions/cache/restore@v4
+        with:
+          path: .built
+          key: ${{ steps.v.outputs.key }}
+          lookup-only: true
+
+      - name: Build
+        if: steps.built.outputs.cache-hit != 'true' || github.event_name == 'workflow_dispatch'
+        env:
+          BUILDX_NO_DEFAULT_ATTESTATIONS: "1"
+        run: ./build.sh udpfsd=latest neutrino=latest libchdr=${{ steps.v.outputs.libchdr }}
+
+      - name: Log in to GHCR
+        if: steps.built.outputs.cache-hit != 'true' || github.event_name == 'workflow_dispatch'
+        uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ github.token }}
+
+      - name: Push
+        if: steps.built.outputs.cache-hit != 'true' || github.event_name == 'workflow_dispatch'
+        run: |
+          docker tag udpfsd:latest "$IMAGE:latest"
+          docker push "$IMAGE:latest"
+
+      - name: Delete old versions
+        if: steps.built.outputs.cache-hit != 'true' || github.event_name == 'workflow_dispatch'
+        uses: actions/delete-package-versions@v5
+        with:
+          package-name: ${{ github.event.repository.name }}
+          package-type: container
+          min-versions-to-keep: 1
+
+      - name: Mark as built
+        if: steps.built.outputs.cache-hit != 'true'
+        run: touch .built
+
+      - name: Save built marker
+        if: steps.built.outputs.cache-hit != 'true'
+        uses: actions/cache/save@v4
+        with:
+          path: .built
+          key: ${{ steps.v.outputs.key }}

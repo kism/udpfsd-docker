@@ -10,6 +10,7 @@ FROM ${NEUTRINO_IMAGE} AS neutrino
 FROM ${UDPFSD_IMAGE} AS udpfsd
 
 FROM debian:trixie
+LABEL org.opencontainers.image.source=https://github.com/kism/udpfsd-docker
 
 COPY --from=libchdr /opt/libchdr/lib /opt/libchdr/lib
 COPY --from=udpfsd /udpfsd /usr/local/bin/udpfsd
